@@ -26,6 +26,8 @@ class SalesOrdersSink(WoocommerceSink):
         mapping = {}
         billing_address = record.get("billing_address", {})
         shipping_address = record.get("shipping_address", {})
+        billing_company = record.get("billing_company")
+        shipping_company = record.get("shipping_company")
         order_id = record.get("id") or record.get("order_number")
         if isinstance(order_id, str):
             order_id = order_id.replace("#", "")
@@ -40,6 +42,7 @@ class SalesOrdersSink(WoocommerceSink):
             mapping["billing"] = {
                 "first_name": first_name,
                 "last_name": last_name,
+                "company": billing_company,
                 "address_1": billing_address.get("line1"),
                 "address_2": billing_address.get("line2"),
                 "city": billing_address.get("city"),
@@ -48,10 +51,14 @@ class SalesOrdersSink(WoocommerceSink):
                 "country": billing_address.get("country"),
                 "email": billing_address.get("customer_email"),
             }
+        elif billing_company:
+            mapping["billing"] = {"company": billing_company}
+
         if shipping_address:
             mapping["shipping"] = {
                 "first_name": first_name,
                 "last_name": last_name,
+                "company": shipping_company,
                 "address_1": shipping_address.get("line1"),
                 "address_2": shipping_address.get("line2"),
                 "city": shipping_address.get("city"),
@@ -63,6 +70,9 @@ class SalesOrdersSink(WoocommerceSink):
                 mapping["shipping_lines"] = [
                     {"total": shipping_address["total_shipping"]}
                 ]
+        elif shipping_company:
+            mapping["shipping"] = {"company": shipping_company}
+
         status = record.get("status")
         fulfilled = record.get("fulfilled")
         if fulfilled:
